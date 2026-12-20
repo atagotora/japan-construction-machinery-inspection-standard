@@ -1,0 +1,76 @@
+{
+  "standard_name": "Japan Construction Machinery Entry & Daily Inspection Open Schema",
+  "version": "1.0.0",
+  "reference_implementation": {
+    "name": "GPS「持込機械届受理証」AI",
+    "patent_status": "Patent Pending (JP 2026-220134)",
+    "url": "https://atagotora.pages.dev/portal/g/GPS",
+    "architecture": "GPS Geofence (250m) + 4-Angle AI Vision Matching + Dynamic QR"
+  },
+  "site_context_schema": {
+    "site_name": "string (現場名)",
+    "access_pin": "string (4桁の暗証番号)",
+    "geofence": {
+      "latitude": "number",
+      "longitude": "number",
+      "allowed_scan_radius_meters": 250
+    }
+  },
+  "machinery_entry_schema": {
+    "machine_id": "string",
+    "category": "string (18種類の点検マスターから選択)",
+    "model_name": "string (機種・型式)",
+    "operation_period": {
+      "start_date": "YYYY-MM-DD",
+      "end_date": "YYYY-MM-DD"
+    },
+    "operator_qualification": "string (指定運転者・資格証情報)",
+    "multi_angle_photos": {
+      "front": "image_uri",
+      "back": "image_uri",
+      "left": "image_uri",
+      "right": "image_uri"
+    },
+    "stickerless_ai_verified": true
+  },
+  "daily_inspection_status_enum": {
+    "✔": "異常なし（稼働可）",
+    "X": "異常あり（要整備・使用禁止）",
+    "休": "休止・未使用"
+  },
+  "machinery_categories_sample": [
+    {
+      "id": "backhoe",
+      "name_ja": "油圧ショベル（バックホウ）",
+      "check_items": [
+        "ブレーキ・クラッチの作動状況",
+        "作業装置（ブーム・アーム・バケット）の損傷・緩み",
+        "油圧ホース・配管の油漏れ",
+        "警報装置（バックブザー・ホーン）・灯火類",
+        "特定自主検査標章・有効期限の確認"
+      ]
+    },
+    {
+      "id": "aerial_work_platform",
+      "name_ja": "高所作業車",
+      "check_items": [
+        "過負荷防止装置・安全装置の作動",
+        "作業床（バスケット）・手すりの損傷",
+        "アウトリガー・ジャッキの作動状況",
+        "油圧系統・ワイヤーロープの異常有無",
+        "特定自主検査標章・有効期限の確認"
+      ]
+    },
+    {
+      "id": "mobile_crane",
+      "name_ja": "移動式クレーン（ユニック・ラフター）",
+      "check_items": [
+        "過巻防止装置・過負荷防止装置の作動",
+        "ワイヤーロープ・フック外れ止め装置の異常",
+        "ブレーキ・クラッチの機能",
+        "アウトリガーの張り出し・接地状態",
+        "検査証・性能検査有効期限の確認"
+      ]
+    }
+  ]
+}
