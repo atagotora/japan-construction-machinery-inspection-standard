@@ -1,10 +1,12 @@
 {
   "standard_name": "Japan Construction Machinery Entry & Daily Inspection Open Schema",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "license": "CC BY 4.0",
   "reference_implementation": {
     "name": "GPS「持込機械届受理証」AI",
     "patent_status": "Patent Pending (JP 2026-220134)",
-    "url": "https://atagotora.pages.dev/portal/g/GPS",
+    "homepage_url": "https://atagotora.pages.dev/portal/g/HomePage",
+    "app_url": "https://atagotora.pages.dev/portal/g/GPS",
     "architecture": "GPS Geofence (250m) + 4-Angle AI Vision Matching + Dynamic QR"
   },
   "site_context_schema": {
@@ -17,9 +19,11 @@
     }
   },
   "machinery_entry_schema": {
-    "machine_id": "string",
-    "category": "string (18種類の点検マスターから選択)",
+    "machine_id": "string (UUID)",
+    "receipt_number": "string (受理No.)",
+    "category_key": "string (18種類の点検マスターキーから選択)",
     "model_name": "string (機種・型式)",
+    "inspector_name": "string (点検者氏名)",
     "operation_period": {
       "start_date": "YYYY-MM-DD",
       "end_date": "YYYY-MM-DD"
@@ -34,43 +38,370 @@
     "stickerless_ai_verified": true
   },
   "daily_inspection_status_enum": {
-    "✔": "異常なし（稼働可）",
-    "X": "異常あり（要整備・使用禁止）",
-    "休": "休止・未使用"
+    "1": { "symbol": "✔", "meaning_ja": "異常なし（稼働可）", "meaning_en": "OK / Operational" },
+    "2": { "symbol": "X", "meaning_ja": "異常あり（要整備・使用禁止）", "meaning_en": "Defect / Out of Service" },
+    "3": { "symbol": "休", "meaning_ja": "休止・未使用・現場休日", "meaning_en": "Idle / Holiday" },
+    "4": { "symbol": "ー", "meaning_ja": "搬入前（対象外）", "meaning_en": "Before Entry / N/A" },
+    "5": { "symbol": "入", "meaning_ja": "機械搬入日", "meaning_en": "Site Entry Date" }
   },
-  "machinery_categories_sample": [
+  "custom_rows_supported": 3,
+  "total_categories": 18,
+  "machinery_inspection_master": [
     {
-      "id": "backhoe",
-      "name_ja": "油圧ショベル（バックホウ）",
+      "id": "sechi",
+      "group_ja": "車両系建設機械",
+      "group_en": "Vehicle-type Construction Machinery",
+      "name_ja": "整地・運搬・積込用",
+      "name_en": "Excavators, Loaders & Bulldozers (Earthmoving)",
+      "sheet_title": "車両系建設機械（整地・運搬・積込用）点検表",
       "check_items": [
-        "ブレーキ・クラッチの作動状況",
-        "作業装置（ブーム・アーム・バケット）の損傷・緩み",
-        "油圧ホース・配管の油漏れ",
-        "警報装置（バックブザー・ホーン）・灯火類",
-        "特定自主検査標章・有効期限の確認"
+        "エンジン(油量・漏れ・異音)",
+        "冷却水(量・漏れ)",
+        "ファンベルト(緩み・損傷)",
+        "作動油(量・漏れ)",
+        "バケット・爪(摩耗・脱落)",
+        "アーム・ブーム(亀裂・損傷)",
+        "走行装置(履帯・タイヤ・ボルト)",
+        "ブレーキ(効き・遊び)",
+        "警報装置・ライト・ホーン",
+        "操作レバー(中立・戻り)",
+        "クイックヒッチ(ガタ・ロック)",
+        "グリス給脂状態"
       ]
     },
     {
-      "id": "aerial_work_platform",
+      "id": "sansui",
+      "group_ja": "車両系建設機械",
+      "group_en": "Vehicle-type Construction Machinery",
+      "name_ja": "散水車",
+      "name_en": "Water Sprinkler Truck",
+      "sheet_title": "散水車 点検表",
+      "check_items": [
+        "エンジンオイル(量・漏れ)",
+        "ブレーキ・クラッチの動作",
+        "タイヤ(空気圧・摩耗)",
+        "散水ポンプ(作動・異音)",
+        "散水ノズル(詰まり・方向)",
+        "吸排ホース(損傷・漏れ)",
+        "タンク固定ボルト(緩み)",
+        "バルブ・コックの開閉",
+        "前照灯・尾灯・合図灯",
+        "バックブザー・警笛"
+      ]
+    },
+    {
+      "id": "kaitai",
+      "group_ja": "車両系建設機械",
+      "group_en": "Vehicle-type Construction Machinery",
+      "name_ja": "解体用",
+      "name_en": "Demolition Machinery",
+      "sheet_title": "車両系建設機械（解体用）点検表",
+      "check_items": [
+        "アタッチメント(亀裂・ボルト緩み)",
+        "油圧ホース(損傷・漏れ)",
+        "取付ピン(摩耗・抜け防止)",
+        "飛散防止カバー(損傷)",
+        "旋回ベアリング(ガタ・異音)",
+        "エンジン系統(漏れ・異音)",
+        "操作レバーの作動状況",
+        "警告・表示ラベルの有無",
+        "消火器の設置",
+        "各部グリスアップ状況"
+      ]
+    },
+    {
+      "id": "kiso",
+      "group_ja": "車両系建設機械",
+      "group_en": "Vehicle-type Construction Machinery",
+      "name_ja": "基礎工事用",
+      "name_en": "Foundation Construction Machinery (Pile Drivers)",
+      "sheet_title": "車両系建設機械（基礎工事用）点検表",
+      "check_items": [
+        "リーダー・支柱(変形・亀裂)",
+        "巻上ワイヤー(素線切れ・摩耗)",
+        "油圧ユニット(油量・漏れ)",
+        "杭打装置(ボルト緩み)",
+        "アウトリガー(張り出し・固定)",
+        "旋回ブレーキの効き",
+        "フットブレーキ・ロック",
+        "接地圧確認(敷板の状態)",
+        "過負荷防止装置の作動",
+        "無線・合図装置の動作"
+      ]
+    },
+    {
+      "id": "unpan",
+      "group_ja": "車両系建設機械",
+      "group_en": "Vehicle-type Construction Machinery",
+      "name_ja": "不整地運搬車",
+      "name_en": "Crawler Carrier / Rough-Terrain Hauler",
+      "sheet_title": "不整地運搬車 点検表",
+      "check_items": [
+        "エンジンオイル・冷却水",
+        "走行クラッチ・ブレーキ",
+        "荷台の昇降・ダンプ作動",
+        "最大積載量の表示確認",
+        "タイヤ・履帯(亀裂・摩耗)",
+        "前照灯・尾灯の点灯",
+        "バックホーン・警報器",
+        "操作レバーの戻り",
+        "座席ベルトの損傷",
+        "下回り(泥詰まり・漏れ)"
+      ]
+    },
+    {
+      "id": "roller",
+      "group_ja": "車両系建設機械",
+      "group_en": "Vehicle-type Construction Machinery",
+      "name_ja": "締固め用機械",
+      "name_en": "Compaction Roller",
+      "sheet_title": "締固め用機械 点検表",
+      "check_items": [
+        "エンジン(油量・漏れ)",
+        "走行・駐車ブレーキ",
+        "振動装置の作動",
+        "ロール・タイヤの摩耗",
+        "散水装置・スクレイパー",
+        "操向装置(ガタ・漏れ)",
+        "ライト・ホーンの作動"
+      ]
+    },
+    {
+      "id": "crane",
+      "group_ja": "揚重・高所作業",
+      "group_en": "Lifting & Aerial Work Equipment",
+      "name_ja": "移動式クレーン",
+      "name_en": "Mobile Crane",
+      "sheet_title": "移動式クレーン 点検表",
+      "check_items": [
+        "過負荷防止装置(作動)",
+        "巻過防止装置(作動)",
+        "ワイヤロープ(損傷・乱巻)",
+        "フック(口開き・外れ止め)",
+        "油圧装置(漏れ・油量)",
+        "アウトリガー(敷板・固定)",
+        "旋回・起伏の作動",
+        "ジブの損傷・ピンの脱落",
+        "旋回ロック装置の作動",
+        "安全装置の電源・表示"
+      ]
+    },
+    {
+      "id": "highlift",
+      "group_ja": "揚重・高所作業",
+      "group_en": "Lifting & Aerial Work Equipment",
       "name_ja": "高所作業車",
+      "name_en": "Aerial Work Platform",
+      "sheet_title": "高所作業車 点検表",
       "check_items": [
-        "過負荷防止装置・安全装置の作動",
-        "作業床（バスケット）・手すりの損傷",
-        "アウトリガー・ジャッキの作動状況",
-        "油圧系統・ワイヤーロープの異常有無",
-        "特定自主検査標章・有効期限の確認"
+        "作業台(手すり・安全帯取付部)",
+        "昇降・旋回装置(作動)",
+        "緊急停止装置(作動)",
+        "アウトリガー(張り出し・接地)",
+        "油圧系統(漏れ・損傷)",
+        "タイヤ・キャタピラ状態",
+        "充電・燃料の状態",
+        "リミットスイッチの作動",
+        "傾斜警告装置の作動",
+        "下部操作盤の切替"
       ]
     },
     {
-      "id": "mobile_crane",
-      "name_ja": "移動式クレーン（ユニック・ラフター）",
+      "id": "fork",
+      "group_ja": "揚重・高所作業",
+      "group_en": "Lifting & Aerial Work Equipment",
+      "name_ja": "フォークリフト",
+      "name_en": "Forklift",
+      "sheet_title": "フォークリフト 点検表",
       "check_items": [
-        "過巻防止装置・過負荷防止装置の作動",
-        "ワイヤーロープ・フック外れ止め装置の異常",
-        "ブレーキ・クラッチの機能",
-        "アウトリガーの張り出し・接地状態",
-        "検査証・性能検査有効期限の確認"
+        "フォーク(亀裂・曲がり)",
+        "マスト・チェーン(注油・損傷)",
+        "ブレーキ(駐車・走行)",
+        "タイヤ(空気圧・摩耗)",
+        "油圧装置(漏れ・作動)",
+        "ヘッドガード・バックレスト",
+        "ホーン・バックブザー",
+        "荷役レバーのガタ",
+        "オイル漏れ(シリンダー)",
+        "ステアリングの遊び"
+      ]
+    },
+    {
+      "id": "lifter",
+      "group_ja": "揚重・高所作業",
+      "group_en": "Lifting & Aerial Work Equipment",
+      "name_ja": "揚重機",
+      "name_en": "Winch & Hoist Lifter",
+      "sheet_title": "揚重機（ウインチ等） 点検表",
+      "check_items": [
+        "ワイヤロープ(損傷・乱巻)",
+        "ブレーキ・クラッチの動作",
+        "巻過防止装置の作動",
+        "フック・外れ止め",
+        "取付架台の固定ボルト",
+        "操作スイッチの戻り",
+        "電源コードの損傷"
+      ]
+    },
+    {
+      "id": "electric",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "電動工具",
+      "name_en": "Electric Power Tools",
+      "sheet_title": "電動工具 点検表",
+      "check_items": [
+        "電源コード(被覆損傷・断線)",
+        "プラグ・差込口(破損)",
+        "アースの接続状態",
+        "スイッチの作動(戻り)",
+        "安全カバー(破損・固定)",
+        "回転刃・砥石(亀裂・摩耗)",
+        "カーボンブラシの摩耗",
+        "異音・異常振動の有無",
+        "ボルト・ネジの緩み",
+        "ハンドル・持ち手の固定"
+      ]
+    },
+    {
+      "id": "gen",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "発電機",
+      "name_en": "Power Generator",
+      "sheet_title": "発電機 点検表",
+      "check_items": [
+        "エンジンオイル(量・汚れ)",
+        "燃料漏れ・ホースの亀裂",
+        "漏電遮断機の作動",
+        "出力電圧の確認",
+        "マフラー周囲の可燃物",
+        "冷却ファン・吸気口の詰まり",
+        "始動用バッテリー電圧",
+        "接地(アース)の状態",
+        "異音・異常振動の有無",
+        "燃料の残量"
+      ]
+    },
+    {
+      "id": "light_tower",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "投光器",
+      "name_en": "Light Tower / Floodlight",
+      "sheet_title": "投光器 点検表",
+      "check_items": [
+        "ランプの球切れ・損傷",
+        "レンズ・カバーの汚れ",
+        "昇降装置の作動確認",
+        "マストの固定・ロック",
+        "スタンドの固定・転倒防止",
+        "ケーブルの被覆損傷",
+        "スイッチ・タイマーの動作",
+        "安定器・インバーターの異常",
+        "キャスター・ブレーキの効き",
+        "発電機との接続状態"
+      ]
+    },
+    {
+      "id": "compressor",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "コンプレッサー",
+      "name_en": "Air Compressor",
+      "sheet_title": "コンプレッサー 点検表",
+      "check_items": [
+        "圧力スイッチの作動",
+        "安全弁の作動",
+        "ドレン抜き(水の排出)",
+        "圧力計の指示値",
+        "ベルトの緩み・損傷",
+        "空気漏れの有無",
+        "オイル(量・汚れ)",
+        "冷却フィンの清掃状態",
+        "ホース・継手の接続",
+        "騒音・振動の異常"
+      ]
+    },
+    {
+      "id": "pump",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "水中ポンプ",
+      "name_en": "Submersible & Surface Pump",
+      "sheet_title": "ポンプ（水中・陸上） 点検表",
+      "check_items": [
+        "キャブタイヤケーブル(傷)",
+        "ストレーナの詰まり",
+        "インペラの摩耗・固着",
+        "絶縁抵抗の確認",
+        "吊り下げロープの損傷",
+        "逆止弁の動作",
+        "吐出ホースの破れ・バンド",
+        "漏電遮断機の作動"
+      ]
+    },
+    {
+      "id": "cleaner",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "高圧洗浄機",
+      "name_en": "High-Pressure Washer",
+      "sheet_title": "高圧洗浄機 点検表",
+      "check_items": [
+        "給水フィルタの清掃",
+        "ポンプオイル(量・汚れ)",
+        "ノズルの詰まり・摩耗",
+        "高圧ホース(キズ・膨れ)",
+        "水漏れ(継手・ガン部)",
+        "エンジンの始動・停止",
+        "圧力調整弁の動作",
+        "凍結防止措置(冬季)",
+        "電源コード・プラグ"
+      ]
+    },
+    {
+      "id": "welder",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "エンジン溶接機",
+      "name_en": "Engine Welder",
+      "sheet_title": "エンジン溶接機 点検表",
+      "check_items": [
+        "溶接ケーブル(被覆・接続)",
+        "ホルダー・アースクリップ",
+        "電撃防止装置の作動",
+        "燃料・オイル(量・漏れ)",
+        "騒音・排ガスの状態",
+        "端子台の緩み",
+        "端子カバーの有無"
+      ]
+    },
+    {
+      "id": "lighting",
+      "group_ja": "一般機械・設備",
+      "group_en": "General Machinery & Site Equipment",
+      "name_ja": "仮設照明・分電盤",
+      "name_en": "Temporary Lighting & Distribution Board",
+      "sheet_title": "仮設照明・分電盤 点検表",
+      "check_items": [
+        "電球・LEDの点灯確認",
+        "投光器スタンドの固定",
+        "分電盤の内側保護カバー",
+        "漏電遮断機のテスト",
+        "ケーブルの空中配線",
+        "コネクタの防水状態",
+        "過負荷・タコ足配線"
       ]
     }
+  ],
+  "custom_machinery_fallback_items": [
+    "外観の確認（変形・損傷・亀裂）",
+    "動作確認（異音・異常振動・発熱）",
+    "安全装置・カバー類の確認",
+    "操作部（スイッチ・レバー）の作動",
+    "ケーブル・ホース類の損傷・漏れ",
+    "各部ボルト・ナットの緩み・脱落",
+    "清掃状態・異常の有無"
   ]
 }
